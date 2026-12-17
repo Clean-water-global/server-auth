@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl).
 
 import contextlib
+import secrets
 import time
 from unittest.mock import Mock
 
@@ -22,6 +23,10 @@ from ..exceptions import (
     UnauthorizedMissingAuthorizationHeader,
     UnauthorizedPartnerNotFound,
 )
+
+
+TEST_KEY = secrets.token_urlsafe(48)
+OTHER_KEY = secrets.token_urlsafe(48)
 
 
 class TestAuthMethod(TransactionCase):
@@ -52,7 +57,7 @@ class TestAuthMethod(TransactionCase):
 
     def _create_token(
         self,
-        key="thesecret",
+        key=TEST_KEY,
         audience="me",
         issuer="http://the.issuer",
         exp_delta=100,
@@ -71,7 +76,7 @@ class TestAuthMethod(TransactionCase):
         name,
         audience="me",
         issuer="http://the.issuer",
-        secret_key="thesecret",
+        secret_key=TEST_KEY,
         partner_id_required=False,
         static_user_id=1,
     ):
@@ -172,21 +177,21 @@ class TestAuthMethod(TransactionCase):
     def test_auth_method_invalid_token_on_chain(self):
         validator1 = self._create_validator("validator", issuer="http://other.issuer")
         validator2 = self._create_validator("validator2", audience="bad audience")
-        validator3 = self._create_validator("validator3", secret_key="bad key")
+        validator3 = self._create_validator("validator3", secret_key=OTHER_KEY)
         validator4 = self._create_validator(
             "validator4", issuer="http://other.issuer", audience="bad audience"
         )
         validator5 = self._create_validator(
-            "validator5", issuer="http://other.issuer", secret_key="bad key"
+            "validator5", issuer="http://other.issuer", secret_key=OTHER_KEY
         )
         validator6 = self._create_validator(
-            "validator6", audience="bad audience", secret_key="bad key"
+            "validator6", audience="bad audience", secret_key=OTHER_KEY
         )
         validator7 = self._create_validator(
             "validator7",
             issuer="http://other.issuer",
             audience="bad audience",
-            secret_key="bad key",
+            secret_key=OTHER_KEY,
         )
         validator1.next_validator_id = validator2
         validator2.next_validator_id = validator3
@@ -322,7 +327,7 @@ class TestAuthMethod(TransactionCase):
 
     def test_bad_tokens(self):
         validator = self._create_validator("validator")
-        token = self._create_token(key="badsecret")
+        token = self._create_token(key=OTHER_KEY)
         with self.assertRaises(UnauthorizedInvalidToken):
             validator._decode(token)
         token = self._create_token(audience="badaudience")
