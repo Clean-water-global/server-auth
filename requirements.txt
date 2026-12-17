@@ -1,0 +1,3 @@
+# Python dependencies for the Odoo 20 ports
+cryptography
+PyJWT
