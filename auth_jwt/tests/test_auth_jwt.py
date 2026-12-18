@@ -270,7 +270,9 @@ class TestAuthMethod(TransactionCase):
         )
 
     def test_partner_id_strategy_email_found(self):
-        partner = self.env["res.partner"].search([("email", "!=", False)])[0]
+        partner = self.env["res.partner"].create(
+            {"name": "JWT Contact", "email": "jwt-contact@example.invalid"}
+        )
         self._create_validator("validator6")
         authorization = "Bearer " + self._create_token(email=partner.email)
         with self._mock_request(authorization=authorization) as request:
